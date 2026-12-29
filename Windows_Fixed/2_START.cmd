@@ -1,9 +1,15 @@
 @echo off
-setlocal EnableDelayedExpansion
-cd /d "%~dp0"
-call server.cmd
-echo Leave this window open. Press Ctrl+C to stop the server.
-echo Open http://127.0.0.1:5188 in Edge or Chrome. If necessary, wait and refresh.
-start "" "http://127.0.0.1:5188"
-FixedAssets.exe
+setlocal DisableDelayedExpansion
+cd /d "%~dp0" || exit /b 1
+if not exist FixedAssets.exe (
+ echo Extract the entire project before running START.cmd.
+ pause
+ exit /b 1
+)
+if not exist "%ProgramFiles%\dotnet\shared\Microsoft.AspNetCore.App\8.*" (
+ echo This build requires the ASP.NET Core 8 Runtime for Windows x64.
+ echo If it is installed in a custom location, the application may still start.
+)
+FixedAssets.exe 
+if errorlevel 1 echo Startup failed. See the message above and START_HERE.txt.
 pause

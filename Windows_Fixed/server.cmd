@@ -1,7 +1,15 @@
 @echo off
-set "instance="
-echo Type your local SQL Server name exactly as in SSMS.
-echo Examples: .\SQLEXPRESS  or  localhost  or  (localdb)\MSSQLLocalDB
-set /p "instance=Server [press Enter for .\SQLEXPRESS]: "
-if not defined instance set "instance=.\SQLEXPRESS"
-set "ConnectionStrings__Assets=Server=!instance!;Initial Catalog=FixedAssetManagementDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True"
+setlocal DisableDelayedExpansion
+cd /d "%~dp0" || exit /b 1
+if not exist FixedAssets.exe (
+ echo Extract the entire project before running START.cmd.
+ pause
+ exit /b 1
+)
+if not exist "%ProgramFiles%\dotnet\shared\Microsoft.AspNetCore.App\8.*" (
+ echo This build requires the ASP.NET Core 8 Runtime for Windows x64.
+ echo If it is installed in a custom location, the application may still start.
+)
+FixedAssets.exe --choose
+if errorlevel 1 echo Startup failed. See the message above and START_HERE.txt.
+pause

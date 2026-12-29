@@ -533,7 +533,7 @@ start().catch((e) => {
   root.innerHTML =
     '<div class="connect card"><h1>Could not open the register</h1><p>' +
     esc(e.message) +
-    "</p><p>Check SQL Server is running. Use the same instance name as in SSMS. For a fresh database, run 1_INSTALL.cmd once before starting the website.</p>" +
+    "</p><p>Check the database service named in the console. Use Windows_Fixed/server.cmd to choose a different instance.</p>" +
     button("Retry", "retry", "primary") +
     "</div>";
   bind("retry", () => location.reload());

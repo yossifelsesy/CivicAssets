@@ -15,28 +15,95 @@ var config = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionS
 {
     InitialCatalog = db,
     Pooling = false,
-    ConnectTimeout = 8
+    ConnectTimeout = 30
 };
 SqlConnection Open(bool master = false)
 {
     var conn = new SqlConnection(new SqlConnectionStringBuilder(config.ConnectionString) { InitialCatalog = master ? "master" : db }.ConnectionString);
-    conn.Open(); return conn;
+    try { conn.Open(); return conn; }
+    catch { conn.Dispose(); throw; }
 }
-// A separate setup command. Never rebuild or drop an existing database.
-if (args.Contains("--install-db"))
+// Select a local SQL engine before serving any requests.
+IEnumerable<string> LocalServers()
 {
-    using var setup = Open(true);
-    if (Query(setup, "SELECT DB_ID(@p0) AS id", db)[0]["id"] != null)
-        throw new Exception("Database already exists. See README for existing installations.");
-    for (int i = 1; i <= 6; i++)
-    {
-        var file = Directory.GetFiles("Database", $"{i:00}_*.sql").Single();
-        Console.WriteLine(file);
-        foreach (var batch in Regex.Split(File.ReadAllText(file), @"(?im)^\s*GO\s*$"))
-            if (!string.IsNullOrWhiteSpace(batch)) Execute(setup, batch);
-    }
-    Console.WriteLine("Database installation finished."); return;
+    if (!OperatingSystem.IsWindows()) yield break;
+    using var local = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+        @"SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions");
+    if (local?.SubKeyCount > 0) yield return @"(localdb)\MSSQLLocalDB";
+    using var engines = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+        @"SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL");
+    foreach (var name in engines?.GetValueNames() ?? Array.Empty<string>())
+        yield return name == "MSSQLSERVER" ? "." : @".\" + name;
 }
+string SelectServer()
+{
+    var servers = LocalServers().ToArray();
+    if (servers.Length == 1 && !args.Contains("--choose")) return servers[0];
+    if (servers.Length == 0)
+        Console.WriteLine("No SQL engine detected. Install SQL Server Express LocalDB or enter your local SQL Server name. SSMS alone is not a database engine.");
+    for (int i = 0; i < servers.Length; i++) Console.WriteLine($"{i+1}. {servers[i]}");
+    Console.Write("Choose a number or enter a local instance name (blank cancels): ");
+    var choice = Console.ReadLine()?.Trim() ?? "";
+    if (int.TryParse(choice, out var n) && n > 0 && n <= servers.Length) return servers[n-1];
+    return choice;
+}
+bool Prepare()
+{
+    if (config.DataSource == "Auto" || args.Contains("--choose"))
+        config.DataSource = SelectServer();
+    if (string.IsNullOrWhiteSpace(config.DataSource)) return false;
+    Console.WriteLine($"Connecting to {config.DataSource} using Windows authentication...");
+    using var setup = Open(true);
+    var existing = Query(setup, "SELECT DB_ID(@p0) AS id", db)[0]["id"] != null;
+    if (!existing)
+    {
+        var directory = new[] { Path.Combine(AppContext.BaseDirectory, "..", "Source", "Database"),
+            Path.Combine(app.Environment.ContentRootPath, "Database") }.FirstOrDefault(Directory.Exists)
+            ?? throw new InvalidOperationException("Extract the entire project including Source/Database.");
+        var scripts = Enumerable.Range(1, 6).Select(i =>
+            Directory.GetFiles(directory, $"{i:00}_*.sql").Single()).ToArray();
+        Console.Write($"No {db} on {config.DataSource}. Type CREATE to set up the sample database here: ");
+        if (!string.Equals(Console.ReadLine()?.Trim(), "CREATE", StringComparison.OrdinalIgnoreCase))
+            return false;
+        // Claim a new database before running any scripts. A concurrent creation fails safely.
+        if (config.DataSource.StartsWith(@"(localdb)\", StringComparison.OrdinalIgnoreCase))
+        {
+            var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrEmpty(root)) throw new InvalidOperationException("Local application data folder unavailable.");
+            var dir = Path.Combine(root, "CivicAssets", "Data", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            var prefix = Path.Combine(dir, db).Replace("'", "''");
+            Execute(setup, $@"CREATE DATABASE [FixedAssetManagementDB]
+                ON (NAME=N'FixedAssetManagementDB', FILENAME=N'{prefix}.mdf')
+                LOG ON (NAME=N'FixedAssetManagementDB_log', FILENAME=N'{prefix}_log.ldf')");
+        }
+        else Execute(setup, "CREATE DATABASE [FixedAssetManagementDB]");
+        foreach (var file in scripts)
+        {
+            Console.WriteLine(Path.GetFileName(file));
+            foreach (var batch in Regex.Split(File.ReadAllText(file), @"(?im)^\s*GO\s*$"))
+                if (!string.IsNullOrWhiteSpace(batch)) Execute(setup, batch);
+        }
+    }
+    else Console.WriteLine("Existing database found. Setup scripts skipped.");
+    using var check = Open();
+    Query(check,"SELECT TOP 1 UserID FROM dbo.APP_USER");
+    var count = Query(check,"SELECT COUNT(*) AS total FROM dbo.vw_AssetInventory")[0]["total"];
+    Console.WriteLine($"Connected. Inventory records: {count}");
+    return true;
+}
+try
+{
+    if (!Prepare()) { Console.WriteLine("Setup cancelled."); Environment.ExitCode = 1; return; }
+}
+catch (Exception e)
+{
+    Console.Error.WriteLine($"Database startup failed on {config.DataSource}: {e.Message}");
+    Console.Error.WriteLine("Check the SQL service, permissions and selected instance. Run Windows_Fixed/server.cmd to choose another server. Existing databases are never reinstalled.");
+    Environment.ExitCode = 1;
+    return;
+}
+if (args.Contains("--install-db")) return;
 var tables = new Dictionary<string, string>
 {
     ["ASSET"] = "AssetID TagNumber AssetName PurchaseDate PurchasePrice Status CategoryID SupplierID LocationID",
@@ -89,7 +156,24 @@ app.MapPost("/api", (HttpContext h, Dictionary<string, string> input) =>
         }
     }
 });
-app.Run("http://127.0.0.1:5188");
+// Let Windows select an unused loopback port if the usual one is occupied.
+var busy = false;
+using (var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 5188))
+{
+    try { probe.Start(); }
+    catch (System.Net.Sockets.SocketException) { busy = true; }
+}
+app.Urls.Clear();
+app.Urls.Add(busy ? "http://127.0.0.1:0" : "http://127.0.0.1:5188");
+app.Start();
+var address = app.Urls.First();
+Console.WriteLine($"Open {address} in your browser. Keep this window open. Ctrl+C stops the server.");
+if (!Console.IsInputRedirected)
+{
+    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true }); }
+    catch (Exception) { Console.WriteLine("Open the address above manually."); }
+}
+app.WaitForShutdown();
 
 object Handle(HttpContext h, Dictionary<string, string> data)
 {
@@ -299,3 +383,4 @@ static List<Dictionary<string, object?>> Query(SqlConnection c, string sql, para
     }
     return rows;
 }
+

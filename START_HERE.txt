@@ -1,24 +1,35 @@
-CIVIC ASSETS  /  Project 19  /  Fixed asset management
+CIVIC ASSETS  /  PROJECT 19
+Windows x64  |  SQL Server  |  ASP.NET Core 8
 
-Copy the entire folder to a writable location on Windows x64.
-Requires the .NET 8 ASP.NET Core Runtime (x64) and SQL Server with Windows
-Authentication. The demonstration was tested with SQL Server 2019 LocalDB.
-Use a separate classroom instance. No real database or credentials are included.
+BEFORE LAUNCH
+1. Extract the entire GitHub download to a local folder. Keep Source and
+   Windows_Fixed together. Do not run the application inside the ZIP.
+2. The computer needs the ASP.NET Core 8 Runtime for Windows x64 and a
+   local SQL Server engine. SQL Server Express LocalDB is the simplest
+   choice. SSMS by itself does not include a database engine.
+3. Double-click START.cmd in the extracted folder. No SDK or Visual Studio
+   is needed. Use a Windows account with access to the selected SQL instance.
 
-FRESH SETUP ONLY
-If FixedAssetManagementDB already exists, skip installation.
-Run Windows_Fixed\1_INSTALL.cmd with permission to create a database.
-Enter (localdb)\MSSQLLocalDB for LocalDB or the name of your SQL Server.
-The installer runs Source\Database scripts 01 through 06 on a fresh database.
+FIRST RUN
+- One detected SQL instance is selected automatically. If several are listed,
+  choose the number of the intended instance. To choose another instance
+  explicitly, use Windows_Fixed\server.cmd.
+- Check the displayed instance. If FixedAssetManagementDB is absent, type
+  CREATE to create a demonstration database and run SQL scripts 01 to 06.
+  This requires permission to create databases. Press Enter alone to cancel.
+  Existing databases are never reinstalled. Use a separate classroom instance.
+- Keep the console open. The browser opens after a successful check. If needed,
+  copy the address printed in the console. Port 5188 is preferred. If busy,
+  another local port is used. Ignore any older tabs.
+- On a fresh database enter Admin, the setup code from this console,
+  employee ID 1 and a new 10 to 128 character password. Remember it.
+  The fresh inventory has 10 items with a total acquisition value of 204,000.
 
-LAUNCH
-Run Windows_Fixed\2_START.cmd. Enter the same instance name.
-Keep the console open. Visit http://127.0.0.1:5188 and refresh if necessary.
-For a fresh installation, create Admin using the console setup code,
-employee ID 1 and a password of 10 to 128 characters. Keep it private.
-For an existing installation, sign in with your existing account.
-The fresh register shows 10 assets with a total purchase value of 204,000.
-Press Ctrl+C in the console to stop the server.
+LATER SESSIONS
+Run START.cmd again with the same Windows account and SQL instance.
+Use your existing username and password. Press Ctrl+C in the console to stop.
+Each computer uses its own local data. No passwords, backups or personal
+database files are distributed. See README.md for prerequisites.
 
 DEMO
 - Users & access: create a Reader account linked to an employee. Select Can Read
@@ -51,4 +62,5 @@ DEMO
 Scope: local, single-process teaching app, not a public service. The demo trusts the
 local SQL certificate. Application roles and SQL privileges are different. Do not expose
 the port or use this setup for sensitive institutional data. All data are fictional.
+
 
