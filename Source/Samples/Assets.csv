@@ -1,0 +1,3 @@
+TagNumber,AssetName,PurchaseDate,PurchasePrice,Status,CategoryID,SupplierID,LocationID
+DEMO-401,Training Laptop,2026-01-14,26500.00,Available,1,1,1
+DEMO-402,Training Desktop,2026-03-17,18900.00,Available,1,2,2

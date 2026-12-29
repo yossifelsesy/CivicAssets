@@ -1,0 +1,54 @@
+CIVIC ASSETS  /  Project 19  /  Fixed asset management
+
+Copy the entire folder to a writable location on Windows x64.
+Requires the .NET 8 ASP.NET Core Runtime (x64) and SQL Server with Windows
+Authentication. The demonstration was tested with SQL Server 2019 LocalDB.
+Use a separate classroom instance. No real database or credentials are included.
+
+FRESH SETUP ONLY
+If FixedAssetManagementDB already exists, skip installation.
+Run Windows_Fixed\1_INSTALL.cmd with permission to create a database.
+Enter (localdb)\MSSQLLocalDB for LocalDB or the name of your SQL Server.
+The installer runs Source\Database scripts 01 through 06 on a fresh database.
+
+LAUNCH
+Run Windows_Fixed\2_START.cmd. Enter the same instance name.
+Keep the console open. Visit http://127.0.0.1:5188 and refresh if necessary.
+For a fresh installation, create Admin using the console setup code,
+employee ID 1 and a password of 10 to 128 characters. Keep it private.
+For an existing installation, sign in with your existing account.
+The fresh register shows 10 assets with a total purchase value of 204,000.
+Press Ctrl+C in the console to stop the server.
+
+DEMO
+- Users & access: create a Reader account linked to an employee. Select Can Read
+  only. Test in an InPrivate window. Grant Read along with any write permissions.
+  The built-in Admin cannot be deleted or renamed. Password reset invalidates sessions.
+- Assets: import Source/Samples/Assets.csv once. The template assumes fresh sample IDs.
+  Use a unique tag. CSV uses UTF-8, comma separators, yyyy-MM-dd, decimal points and
+  existing foreign keys. At most 1,000 rows and 1,000,000 characters. Only import
+  new records. Export uses the current filtered rows. Assigned items must be recreated
+  as Available first and assigned through Assignments. Do not blindly re-import exports.
+- Assignments: add a row for DEMO-401 and an employee. Leave Return Date empty.
+  Observe Assigned. Set Return Date to return it. A history row blocks asset deletion.
+  Use Retired to keep history. Delete DEMO-402 before assigning it and check the archive.
+- Maintenance is a service history. Change an unassigned asset's status separately
+  when opening or closing maintenance. Enter dates on or after purchase.
+- Reports: use Laptop in Asset search and Ali / Yilmaz in Employee history.
+  Select Print / Save PDF, then Save as PDF, A4 landscape. The print view uses the
+  current results. Disable browser headers if desired.
+- Backup & restore: create a Backup. LocalDB uses %LOCALAPPDATA%\CivicAssets\Backups.
+  Other instances use the SQL Server default backup directory. Restore only on this disposable classroom instance. Close SSMS
+  connections and stop other app copies. Choose a file and type RESTORE. This replaces
+  all data and accounts, disconnects users and requires sign-in again with the restored
+  password. A verified safety backup is made first. Keep backups private. A manually
+  removed file may remain in SQL backup history and will fail verification.
+- Login/session problems: refresh, use 127.0.0.1 and check the console. SQL error 18456
+  means authentication failed. Error 4060 usually means the database is missing or
+  inaccessible. An incorrect server name or stopped service can cause connection errors.
+  SQL Server must have write access to its backup directory. Do not share the console code.
+
+Scope: local, single-process teaching app, not a public service. The demo trusts the
+local SQL certificate. Application roles and SQL privileges are different. Do not expose
+the port or use this setup for sensitive institutional data. All data are fictional.
+

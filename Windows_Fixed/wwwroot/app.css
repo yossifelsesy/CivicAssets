@@ -1,0 +1,405 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6fa;
+  color: #152e43;
+  font:
+    14px "Segoe UI",
+    Arial,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #d4dfe7;
+  border-radius: 8px;
+  padding: 11px 14px;
+  background: white;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  background: #e7eff6;
+}
+.primary {
+  background: #006b60;
+  color: white;
+  border-color: transparent;
+}
+.primary:hover {
+  background: #035046;
+}
+.danger {
+  color: #b52f32;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 14px;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 18px;
+}
+p {
+  line-height: 1.6;
+  color: #586f82;
+}
+small,
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #61768b;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 220px;
+  background: #102e42;
+  color: white;
+  padding: 25px 16px;
+  overflow: auto;
+}
+.logo {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo b {
+  background: #65dac0;
+  color: #12344b;
+  padding: 6px 9px;
+  border-radius: 10px;
+  font-size: 19px;
+}
+aside button {
+  border: 0;
+  background: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #c7d6e1;
+  padding: 10px 13px;
+  font-weight: 500;
+}
+aside button:hover,
+aside button.on {
+  background: #25506a;
+  color: white;
+}
+aside small {
+  display: block;
+  color: #87abbe;
+  margin: 23px 13px 9px;
+}
+.content {
+  margin-left: 220px;
+  padding: 0 3vw 35px;
+}
+header,
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 19px 0;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #d6e0e8;
+}
+.actions {
+  justify-content: flex-start;
+}
+.card,
+dialog {
+  background: white;
+  border: 1px solid #dde6ed;
+  border-radius: 14px;
+  padding: 23px;
+  box-shadow: 0 3px 7px #142d4505;
+  min-width: 0;
+}
+.card {
+  margin-top: 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metric {
+  display: block;
+  font-size: clamp(20px, 2vw, 34px);
+  margin: 14px 0 6px;
+  letter-spacing: -1px;
+}
+.track {
+  background: #edf2f7;
+  border-radius: 6px;
+  height: 9px;
+  margin: 9px 0 17px;
+  overflow: hidden;
+}
+.track div {
+  height: 100%;
+  background: #178978;
+}
+.scroll {
+  overflow: auto;
+  max-height: 65vh;
+  margin-top: 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #edf3f7;
+  color: #4d6477;
+  font-weight: 600;
+}
+th,
+td {
+  padding: 13px 11px;
+  border-bottom: 1px solid #e6edf1;
+}
+td button {
+  padding: 6px 10px;
+  margin-right: 5px;
+}
+tbody tr:hover {
+  background: #f6fbfb;
+}
+.pill {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #e6edf4;
+  font-size: 12px;
+  font-weight: 600;
+}
+.Assigned {
+  color: #245bb6;
+  background: #e6eeff;
+}
+.Maintenance {
+  color: #985100;
+  background: #fff0ce;
+}
+.Available {
+  color: #006858;
+  background: #d8f7ed;
+}
+label {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+  margin: 7px 0;
+}
+label input,
+label select {
+  width: 100%;
+  font-weight: 400;
+}
+.check {
+  display: flex;
+  align-items: center;
+}
+.check input {
+  width: auto;
+}
+dialog {
+  width: 610px;
+  color: inherit;
+  max-height: 93vh;
+}
+dialog::backdrop {
+  background: #0d263c77;
+}
+form .actions {
+  margin-top: 18px;
+}
+#toast:not(:empty) {
+  position: fixed;
+  right: 25px;
+  bottom: 24px;
+  background: #12344b;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  max-width: 450px;
+  overflow-wrap: anywhere;
+}
+.err {
+  color: #b03729;
+  margin-top: 14px;
+}
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  align-items: center;
+}
+.login section {
+  height: 100%;
+  padding: 12vh 7vw;
+  background: #102e42;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.login section h1 {
+  font-size: clamp(35px, 4.6vw, 82px);
+  line-height: 1.08;
+  margin: 50px 0;
+}
+.login section span {
+  color: #65dac0;
+}
+.login form {
+  width: min(400px, 85%);
+  margin: 40px auto;
+}
+.login button {
+  width: 100%;
+  margin-top: 16px;
+}
+.login label {
+  margin: 17px 0;
+}
+#filters {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+#filters label {
+  margin: 0;
+  width: 185px;
+}
+.tab {
+  border: none;
+  font-weight: 500;
+}
+.active {
+  background: #d9f3ec;
+  color: #075e53;
+}
+@media (max-width: 1050px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  aside {
+    position: static;
+    width: auto;
+    white-space: nowrap;
+    padding: 10px;
+  }
+  aside button {
+    display: inline-block;
+    width: auto;
+  }
+  aside small,
+  aside .logo {
+    display: none;
+  }
+  .content {
+    margin: 0;
+  }
+  .login,
+  .grid {
+    display: block;
+  }
+  .login section {
+    padding: 28px;
+    height: auto;
+  }
+  .login section h1 {
+    font-size: 30px;
+    margin: 20px 0;
+  }
+}
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  aside,
+  header,
+  button,
+  input,
+  #toast,
+  #tabs,
+  #filters,
+  .noprint {
+    display: none !important;
+  }
+  .content {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: white;
+  }
+  .card {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  th,
+  td {
+    font-size: 9pt;
+    white-space: normal;
+    padding: 6px;
+    overflow-wrap: anywhere;
+  }
+  th {
+    position: static;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  table {
+    table-layout: fixed;
+  }
+}
+.connect {
+  max-width: 530px;
+  margin: 17vh auto;
+}
+.connect h1 {
+  font-size: 24px;
+}
